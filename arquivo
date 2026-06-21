@@ -1,0 +1,161 @@
+da Conexão importar conectar
+from mysql.connector import Error
+from typing import Any
+
+
+def cadastrar_cliente(nome, cpf, telefone):
+
+    conexao = conectar()
+    cursor = conexao.cursor()
+
+    tentar:
+        cursor.execute(
+            """
+            INSERT INTO Cliente (nome, cpf, telefone)
+            VALORES (%s, %s, %s)
+            "",
+            (nome, cpf, telefone)
+        )
+
+        conexao.commit()
+        print("Cliente cadastrado com sucesso!")
+
+    exceto Erro como erro:
+        print(f"Erro ao cadastrar cliente: {erro}")
+
+    finalmente:
+        cursor.close()
+        conexao.close()
+
+
+def listar_cliente():
+
+    conexao = conectar()
+    cursor = conexao.cursor()
+
+    tentar:
+       cursor.execute("SELECIONE * DO Cliente")
+       clientes: lista[tupla[Qualquer, ...]] | Qualquer = cursor.fetchall()
+
+       se len(clientes) == 0:
+           print("Nenhum cliente cadastrado.")
+       outro:
+           para c em clientes:
+               imprimir(
+                f"ID: {c[0]} | Nome: {c[1]} | CPF: {c[2]} | Telefone: {c[3]}"
+                )
+    exceto Erro como erro:
+        print(f"Erro ao listar clientes: {erro}")
+        
+    finalmente:
+        cursor.close()
+        conexao.close()
+
+
+def atualizar_cliente(id_cliente, nome, telefone):
+
+    conexao = conectar()
+    cursor = conexao.cursor()
+
+    tentar:
+
+        cursor.execute(
+            """
+            ATUALIZAÇÃO Cliente
+            DEFINIR nome = %s, telefone = %s
+            ONDE id_cliente = %s
+            "",
+            (nome, telefone, id_cliente)
+        )
+
+        conexao.commit()
+
+        se cursor.rowcount > 0:
+            imprimir("Cliente !")
+        outro:
+            print("Cliente não encontrado.")
+
+    exceto Erro como erro:
+        print(f"Erro ao atualizar cliente: {erro}")
+
+    finalmente:
+        cursor.close()
+        conexao.close()
+
+
+def excluir_cliente(id_cliente):
+
+    conexao = conectar()
+    cursor = conexao.cursor()
+
+    tentar:
+
+        cursor.execute(
+            """
+            SELECIONE COUNT(*)
+            De Animal
+            ONDE id_cliente = %s
+            "",
+            (id_cliente,)
+        )
+
+        resultado: tupla[Qualquer, ...] | Qualquer | Nenhum = cursor.fetchone()
+        qtd_animais = resultado[0] se resultado senão 0
+
+        se qtd_animais > 0:
+            print("Não pode excluir clientes com animais cadastrados.")
+            retornar
+
+        cursor.execute(
+            """
+            EXCLUIR DO CLIENTE
+            ONDE id_cliente = %s
+            "",
+            (id_cliente,)
+        )
+
+        conexao.commit()
+
+        se cursor.rowcount > 0:
+            print("Cliente removido com sucesso!")
+        outro:
+            print("Cliente não encontrado.")
+
+    exceto Erro como erro:
+        print(f"Erro ao excluir cliente: {erro}")
+
+    finalmente:
+        cursor.close()
+        conexao.close()
+
+def buscar_por_cpf(cpf):
+
+    conexao = conectar()
+    cursor = conexao.cursor()
+
+    tentar:
+
+        cursor.execute(
+            """
+            SELECIONE *
+            DO Cliente
+            ONDE cpf = %s
+            "",
+            (cpf,)
+        )
+
+        cliente: tupla[Qualquer, ...] | Qualquer = cursor.fetchone()
+
+        se for cliente:
+            imprimir(
+                f"ID: {cliente[0]} | Nome: {cliente[1]} | CPF: {cliente[2]} | Telefone: {cliente[3]}"
+            )
+        outro:
+            print("Cliente não encontrado.")
+
+    exceto Erro como erro:
+        print(f"Erro na busca: {erro}")
+
+    finalmente:
+        cursor.close()
+        conexao.close()
